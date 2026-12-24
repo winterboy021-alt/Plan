@@ -1,0 +1,178 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="برنامه خرید"><style>:root{color-scheme:light;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}body{margin:0}</style>
+<title>برنامه خرید من</title>
+<meta name="claude:search" content="برنامه ماهانه خرید دارایی و دفتر خریدها به فارسی. نمودار حلقه‌ای سهم‌ها، جدول هر ماه و ترکیب دارایی‌ها، ثبت خرید و فروش و یادداشت فرصت‌ها و هدف‌ها، همه قابل ویرایش.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
+<style>
+/* یک ستون کارت‌ها */
+:root{--bg:#eef1f6;--card:#fff;--fg:#1b2a3c;--mute:#6b7b8d;--line:#e2e7ee;--soft:#f4f7fb;--head:#2b4764;--note:#e8f2e6;--notefg:#2c4a2e;--dollar:#2e8b57;--gold:#e3a82b;--silver:#9aa9b9;--stock:#3b6fb6;--other:#8a63b0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111820;--card:#1a232e;--fg:#e8eef5;--mute:#94a4b5;--line:#2b3745;--soft:#222d3a;--head:#27405c;--note:#1f3022;--notefg:#cfe6cc;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111820;--card:#1a232e;--fg:#e8eef5;--mute:#94a4b5;--line:#2b3745;--soft:#222d3a;--head:#27405c;--note:#1f3022;--notefg:#cfe6cc;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.7 Vazirmatn,Tahoma,sans-serif;direction:rtl;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+main{max-width:520px;margin:auto;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:20px;padding:18px}
+header{background:var(--head);color:#fff;border-radius:22px;padding:20px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+header h1{font-size:21px;margin:0}header p{margin:4px 0 0;opacity:.8;font-size:13px}
+.ratio{border:1px solid #ffffff44;background:#ffffff18;border-radius:14px;padding:6px 14px;text-align:center;white-space:nowrap;font-size:12px}.ratio b{display:block;font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 14px;cursor:pointer}
+button.pri{background:var(--head);color:#fff;border-color:var(--head)}
+input,select,textarea{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:4px 8px;min-width:0;width:100%}
+:focus-visible{outline:2px solid var(--stock);outline-offset:2px}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tabs button{padding:6px 2px;font-size:13px}
+.full{grid-column:1/-1}.err{color:#c0392b;font-size:13px}input[type=color]{height:36px;padding:2px}input[type=checkbox]{width:auto;margin-left:6px}
+.donut{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.donut svg{width:150px;flex:none}
+ul{list-style:none;margin:0;padding:0;flex:1;min-width:170px}
+li{display:flex;justify-content:space-between;gap:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:8px;flex:none}
+h2{font-size:17px;margin:0}small{color:var(--mute)}
+.row{display:grid;grid-template-columns:1fr auto 58px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row.th{color:var(--mute);font-size:12px}.name{display:flex;align-items:center;font-weight:700;min-width:0}
+.pc{color:var(--mute);font-size:13px;text-align:left}
+.total{background:var(--soft);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;font-weight:800;margin-top:12px}
+.edit{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+label{font-size:12px;color:var(--mute);display:block}
+.note{background:var(--note);color:var(--notefg);white-space:pre-wrap}
+.track{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.track i{display:block;height:100%}
+#status{text-align:center;color:var(--mute);font-size:12px;min-height:20px}
+</style>
+</head><body>
+<main id="app"></main>
+<div id="status" role="status"></div>
+<script>
+const I=(n,k,a)=>({n,k,a});
+const C=(id,name,color,safe)=>({id,name,color,safe});
+const defaults=()=>({title:'',sub:'',budget:0,day:'۱۵',months:[{t:'ماه اول',items:[]}],note:'',log:[],
+cats:[C('dollar','دلار و ارز','#2e8b57',true),C('gold','طلا','#e3a82b',true),C('silver','نقره','#9aa9b9',true),C('stock','سهام و صندوق','#3b6fb6',false),C('other','سایر','#8a63b0',false)],
+ideas:[{t:'فرصت‌های خرید',b:''},{t:'هدف‌های پیش رو',b:''},{t:'تغییرات آینده',b:''}]});
+let S=defaults(),tab='plan',edit=false,ref=null,armed=null,draft=null,err='';
+const app=document.getElementById('app'),st=document.getElementById('status');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{s=String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬\s]/g,'').replace(/[٫\/]/g,'.');return Math.max(0,parseFloat(s)||0)};
+const fa=(v,d=0)=>(+v||0).toLocaleString('fa-IR',{maximumFractionDigits:d});
+const pct=(a,b)=>b?fa(100*a/b,2)+'٪':'۰٪';
+const cat=k=>S.cats.find(c=>c.id===k)||S.cats[S.cats.length-1]||C('','بدون دسته','#888888',false);
+const color=c=>/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#888888';
+const dot=k=>`<span class="dot" style="background:${color(cat(k))}"></span>`;
+const sum=a=>a.reduce((s,x)=>s+(+x.a||0),0);
+const inp=(label,attr,id,val,num_,cls='')=>`<div class="${cls}"><label for="${id}">${label}</label><input id="${id}" ${attr} value="${esc(val)}" ${num_?'inputmode="decimal"':''}></div>`;
+const field=(label,p,val,t,cls)=>inp(label,`data-p="${p}" data-t="${t||''}"`,p,val,t==='n',cls);
+const catOpts=k=>S.cats.map(c=>`<option value="${esc(c.id)}" ${c.id===cat(k).id?'selected':''}>${esc(c.name)}</option>`).join('');
+const del=(act,i,j='')=>`<button data-a="${act}" data-i="${i}" data-j="${j}">${armed===[act,i,j].join()?'مطمئنی؟ حذف':'حذف'}</button>`;
+
+function donut(parts,label,center){
+  const total=parts.reduce((s,p)=>s+p.v,0);let off=0;
+  const arcs=parts.filter(p=>p.v>0).map(p=>{const w=100*p.v/total,l=Math.max(w-.6,.1),c=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="${p.c}" stroke-width="5.5" stroke-dasharray="${l} ${100-l}" stroke-dashoffset="${25-off}"/>`;off+=w;return c}).join('');
+  return `<section class="card donut"><svg viewBox="0 0 42 42" role="img" aria-label="${label}">${arcs}<text x="21" y="22" text-anchor="middle" font-size="7" font-weight="800" fill="var(--fg)">${center}</text><text x="21" y="27" text-anchor="middle" font-size="3" fill="var(--mute)">${label}</text></svg><ul>${parts.filter(p=>p.v>0).map(p=>`<li><span><span class="dot" style="background:${p.c}"></span>${esc(p.n)}</span><b>${pct(p.v,total)}</b></li>`).join('')}</ul></section>`;
+}
+function planParts(){
+  const by=new Map();S.months.flatMap(m=>m.items).forEach(x=>{const c=cat(x.k);by.set(c,(by.get(c)||0)+(+x.a||0))});
+  const total=[...by.values()].reduce((a,b)=>a+b,0),safe=[...by].reduce((s,[c,v])=>s+(c.safe?v:0),0);
+  return {safe:total?Math.round(100*safe/total):0,risk:total?100-Math.round(100*safe/total):0,parts:S.cats.map(c=>({n:c.name,c:color(c),v:by.get(c)||0}))};
+}
+function plan(){
+  const d=planParts();
+  const months=S.months.map((m,i)=>{const t=sum(m.items),diff=S.budget-t;
+    const rows=m.items.map((x,j)=>{const p=`months.${i}.items.${j}`;return edit?`<div class="edit">${field('دارایی',p+'.n',x.n)}<div><label for="${p}.k">دسته</label><select id="${p}.k" data-p="${p}.k">${catOpts(x.k)}</select></div>${field('مبلغ (تومان)',p+'.a',x.a,'n')}${inp('درصد از بودجه',`data-pc="${i}.${j}" inputmode="decimal"`,p+'.pc',S.budget?+(100*x.a/S.budget).toFixed(2):0,true)}<div class="full">${del('delItem',i,j)}</div></div>`
+      :`<div class="row"><span class="name">${dot(x.k)}${esc(x.n)}</span><span>${fa(x.a)}</span><span class="pc">${pct(x.a,t)}</span></div>`}).join('');
+    return `<section class="card">${edit?field('عنوان ماه',`months.${i}.t`,m.t):`<div class="bar"><h2>${esc(m.t)}</h2><small>خرید روز ${esc(S.day)}</small></div><div class="row th"><span>دارایی</span><span>مبلغ (تومان)</span><span class="pc">سهم</span></div>`}${rows}<div class="total"><span>جمع</span><span id="tot${i}">${fa(t)}</span></div>${!edit&&diff?`<small>${diff>0?fa(diff)+' تومان از بودجه مانده':fa(-diff)+' تومان بیشتر از بودجه'}</small>`:''}${edit?`<div class="bar" style="margin-top:10px"><button data-a="addItem" data-i="${i}">افزودن دارایی</button><button data-a="fit" data-i="${i}">هماهنگ با بودجه</button>${del('delMonth',i)}</div>`:''}</section>`}).join('');
+  return (edit?`<section class="card edit">${field('سرتیتر (خالی = خودکار)','title',S.title,'','full')}${field('زیرتیتر (خالی = خودکار)','sub',S.sub,'','full')}${field('بودجه ماهانه (تومان)','budget',S.budget,'n')}${field('روز خرید','day',S.day)}</section>`:'')+donut(d.parts,'دارایی امن',fa(d.safe)+'٪')+months+(edit?'<button data-a="addMonth">افزودن ماه</button>':'')+`<section class="card note"><label for="note">یادداشت برنامه (برای تغییر، داخل متن بزن)</label><textarea id="note" data-p="note" rows="6" placeholder="اینجا بنویس…">${esc(S.note)}</textarea></section>`;
+}
+const norm=s=>String(s||'').trim().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ');
+const nameOf=x=>norm(x.n)||cat(x.k).name;
+function holdings(){
+  const h=new Map();
+  [...S.log].reverse().forEach(x=>{const key=norm(nameOf(x))+'|'+norm(x.u);const o=h.get(key)||{n:nameOf(x),u:x.u||'',k:x.k,bq:0,bc:0,sq:0};const q=+x.q||0;if(x.s==='sell')o.sq+=q;else{o.bq+=q;o.bc+=+x.a||0}o.k=x.k;h.set(key,o)});
+  return [...h.values()].map(o=>({...o,q:o.bq-o.sq,c:o.bq?Math.max(0,o.bc*(o.bq-o.sq)/o.bq):0})).sort((a,b)=>b.c-a.c);
+}
+function assets(){
+  const list=holdings(),t=list.reduce((s,x)=>s+x.c,0);
+  if(!list.length)return '<section class="card">هنوز دارایی ثبت نشده. از بخش «خریدها» اولین خرید را ثبت کن.</section>';
+  const parts=S.cats.map(c=>({n:c.name,c:color(c),v:list.filter(x=>cat(x.k)===c).reduce((s,x)=>s+x.c,0)}));
+  return `<section class="card"><small>جمع هزینه خرید دارایی‌های فعلی</small><h2>${fa(t)} تومان</h2></section>`+(t?donut(parts,'دسته دارایی',fa(list.length)+' قلم'):'')+`<section class="card">${list.map(x=>`<div style="margin-bottom:14px"><div class="bar"><span class="name">${dot(x.k)}${esc(x.n)}</span><b>${fa(x.q,8)} ${esc(x.u)}</b></div><div class="bar"><small>${fa(x.c)} تومان</small><small>${pct(x.c,t)}</small></div><div class="track"><i style="width:${t?100*x.c/t:0}%;background:${color(cat(x.k))}"></i></div>${x.q<0?'<small class="err">فروش بیشتر از خرید ثبت شده</small>':''}</div>`).join('')}</section>`;
+}
+const df=(label,key,num_)=>inp(label,`data-d="${key}"`,'d_'+key,draft[key]||'',num_);
+function buys(){
+  const form=draft?`<section class="card"><div class="edit">${df('تاریخ','d')}<div><label for="d_s">نوع</label><select id="d_s" data-d="s"><option value="buy">خرید</option><option value="sell" ${draft.s==='sell'?'selected':''}>فروش</option></select></div><div><label for="d_k">دسته</label><select id="d_k" data-d="k">${catOpts(draft.k)}</select></div>${df('نام (خالی = نام دسته)','n')}${df('مقدار','q',true)}${df('واحد (گرم، عدد، دلار)','u')}<div class="full">${df('مبلغ کل (تومان)','a',true)}</div></div>${err?`<p class="err" role="alert">${err}</p>`:''}<div class="bar" style="margin-top:10px"><button class="pri" data-a="saveLog">ثبت</button><button data-a="cancel">انصراف</button></div></section>`:'<button class="pri" data-a="addLog">ثبت خرید جدید</button>';
+  return form+S.log.map((x,i)=>`<section class="card"><div class="bar"><span class="name">${dot(x.k)}${x.s==='sell'?'فروش':'خرید'} ${esc(nameOf(x))}</span><b>${fa(x.a)}</b></div><small>${esc(x.d)} · ${fa(x.q,8)} ${esc(x.u)}</small><div class="bar"><button data-a="open" data-i="${i}">ویرایش</button>${del('delLog',i)}</div></section>`).join('');
+}
+function ideas(){
+  return S.ideas.map((x,i)=>edit?`<section class="card">${field('عنوان',`ideas.${i}.t`,x.t)}<textarea data-p="ideas.${i}.b" rows="6" aria-label="متن">${esc(x.b)}</textarea>${del('delIdea',i)}</section>`
+    :`<section class="card"><h2>${esc(x.t)}</h2><textarea data-p="ideas.${i}.b" rows="4" aria-label="${esc(x.t)}" placeholder="اینجا بنویس…">${esc(x.b)}</textarea></section>`).join('')+(edit?'<button data-a="addIdea">افزودن بخش</button>':'');
+}
+function catEditor(){
+  return `<section class="card"><h2>دسته‌های دارایی</h2>${S.cats.map((c,i)=>`<div class="edit">${field('نام دسته',`cats.${i}.name`,c.name)}<div><label for="cats.${i}.color">رنگ</label><input type="color" id="cats.${i}.color" data-p="cats.${i}.color" value="${color(c)}"></div><label><input type="checkbox" data-p="cats.${i}.safe" ${c.safe?'checked':''}>دارایی امن</label><div>${S.cats.length>1?del('delCat',i):''}</div></div>`).join('')}<button data-a="addCat">افزودن دسته</button></section>`;
+}
+function backup(){
+  return `<section class="card"><h2>پشتیبان‌گیری</h2><small>متن پشتیبان را کپی کن و جایی نگه دار. برای برگرداندن، آن را در کادر بچسبان.</small><textarea id="bk" rows="3" aria-label="متن پشتیبان"></textarea><div class="bar" style="margin-top:8px"><button data-a="copy">کپی پشتیبان</button><button data-a="restore">${armed==='restore'?'داده فعلی جایگزین شود؟':'بازیابی'}</button></div></section>`;
+}
+function render(){
+  const d=planParts();
+  const tabs={plan:'برنامه خرید',buys:'خریدها',assets:'دارایی‌ها',ideas:'یادداشت‌ها'};
+  app.innerHTML=`<header><div><h1>${esc(S.title||`برنامه خرید ${fa(S.months.length)} ماهه`)}</h1><p>${esc(S.sub||`بودجه ثابت ماهانه ${fa(S.budget)} تومان`)}</p></div><div class="ratio">امن / پرریسک<b>${fa(d.safe)} / ${fa(d.risk)}</b></div></header>
+  <nav class="tabs">${Object.entries(tabs).map(([k,v])=>`<button data-a="tab" data-i="${k}" class="${tab===k?'pri':''}">${v}</button>`).join('')}</nav>
+  <button data-a="edit">${edit?'پایان ویرایش':'ویرایش عنوان‌ها و دسته‌ها'}</button>`+({plan,buys,assets,ideas}[tab])()+(edit?catEditor():'')+(tab==='ideas'?backup():'');
+}
+let busy=false,dirty=false;
+async function save(){
+  const json=JSON.stringify(S);
+  if(!ref){try{localStorage.setItem('plan',json);st.textContent='فقط روی همین دستگاه ذخیره شد'}catch(e){st.textContent='ذخیره نشد؛ با بستن صفحه تغییرات از بین می‌رود'}return}
+  if(busy){dirty=true;return}
+  busy=true;st.textContent='در حال ذخیره…';
+  try{await ref.set(JSON.parse(json));st.textContent='ذخیره شد'}catch(e){st.textContent='ذخیره نشد. اتصال را بررسی کن و دوباره تغییر بده.'}
+  busy=false;if(dirty){dirty=false;save()}
+}
+/* بدون بازسازی صفحه هنگام تایپ، تا لمس دکمه‌ها گم نشود */
+app.addEventListener('input',e=>{
+  const t=e.target,{p,d,pc}=t.dataset;
+  if(d){draft[d]=t.value;return}
+  if(pc){const [i,j]=pc.split('.');const x=S.months[i].items[j];x.a=Math.round(S.budget*num(t.value)/100);document.getElementById(`months.${i}.items.${j}.a`).value=x.a;document.getElementById('tot'+i).textContent=fa(sum(S.months[i].items));return}
+  if(!p)return;
+  const keys=p.split('.'),last=keys.pop(),o=keys.reduce((o,k)=>o[k],S);
+  o[last]=t.type==='checkbox'?t.checked:t.dataset.t==='n'?num(t.value):t.value;
+  if(keys[0]==='months'&&last==='a'){const i=keys[1],j=keys[3];document.getElementById(`months.${i}.items.${j}.pc`).value=S.budget?+(100*o.a/S.budget).toFixed(2):0;document.getElementById('tot'+i).textContent=fa(sum(S.months[i].items))}
+});
+app.addEventListener('change',e=>{if(e.target.dataset.p||e.target.dataset.pc)save()});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j;
+  if(a==='copy'){const t=document.getElementById('bk');t.value=JSON.stringify(S);t.select();(navigator.clipboard?.writeText(t.value)||Promise.reject()).then(()=>st.textContent='کپی شد',()=>st.textContent='متن انتخاب شد؛ خودت کپی کن');return}
+  if(a==='restore'){const v=document.getElementById('bk').value.trim();let d;try{d=JSON.parse(v);if(!Array.isArray(d.months)||!Array.isArray(d.log)||!Array.isArray(d.cats))throw 0}catch(x){st.textContent='متن پشتیبان درست نیست';return}
+    if(armed!=='restore'){armed='restore';render();document.getElementById('bk').value=v;return}
+    armed=null;load(d);save();render();return}
+  if(a.startsWith('del')){const key=[a,b.dataset.i,b.dataset.j].join();if(armed!==key){armed=key;render();return}
+    if(a==='delItem')S.months[i].items.splice(j,1);if(a==='delMonth')S.months.splice(i,1);if(a==='delLog'){S.log.splice(i,1);draft=null}if(a==='delIdea')S.ideas.splice(i,1);
+    if(a==='delCat'){const id=S.cats[i].id;S.cats.splice(i,1);const to=S.cats[S.cats.length-1].id;[...S.log,...S.months.flatMap(m=>m.items)].forEach(x=>{if(x.k===id)x.k=to})}
+    save()}
+  armed=null;
+  if(a==='tab'){tab=b.dataset.i;edit=false;draft=null}
+  if(a==='edit'){edit=!edit;save()}
+  if(a==='addLog'){draft={d:new Date().toLocaleDateString('fa-IR'),s:'buy',k:S.cats[0].id,n:'',q:'',u:'',a:'',i:-1};err=''}
+  if(a==='open'){draft={...S.log[i],i};err='';scrollTo(0,0)}
+  if(a==='cancel')draft=null;
+  if(a==='saveLog'){const {i:at,...x}=draft;x.q=num(x.q);x.a=num(x.a);x.n=norm(x.n);
+    if(!x.q){err='مقدار را وارد کن.';render();return}
+    if(at<0)S.log.unshift(x);else S.log[at]=x;draft=null;save()}
+  if(a==='addItem'){S.months[i].items.push(I('دارایی جدید',S.cats[0].id,0));save()}
+  if(a==='fit'){const m=S.months[i].items,t=sum(m);if(t){m.forEach(x=>x.a=Math.round(x.a*S.budget/t));save()}}
+  if(a==='addMonth'){S.months.push({t:'ماه جدید',items:[]});save()}
+  if(a==='addIdea'){S.ideas.push({t:'بخش جدید',b:''});save()}
+  if(a==='addCat'){S.cats.push(C('c'+Date.now(),'دسته جدید','#c0587e',false));save()}
+  render();
+});
+const load=d=>{S={...defaults(),...JSON.parse(JSON.stringify(d))}};
+(async()=>{
+  app.textContent='در حال بارگذاری…';
+  try{
+    const db=await window.claude?.use('db'),user=await window.claude?.use('user'),id=await user?.id();
+    if(db&&id){const r=db.doc('data/users/'+id+'/plan'),snap=await r.get();if(snap.exists)load(snap.data());ref=r}
+    else{const v=localStorage.getItem('plan');if(v)load(JSON.parse(v))}
+  }catch(e){st.textContent='داده ذخیره‌شده خوانده نشد؛ صفحه را دوباره باز کن.'}
+  render();
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body></html>
